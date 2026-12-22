@@ -42,7 +42,20 @@ bool quetype<t>::isfull() {
 
 template<class t>
 void quetype<t>::enque(t items) {
-    if(isfull())throw FullQueue();
+    if(isfull()) {                               // grow, so a tree of any size fits
+        int newMax = maxQue*2;
+        t* bigger = new t[newMax];
+        int count = 0;
+        while(!isempty()) {
+            front = (front+1)%maxQue;
+            bigger[count++] = item[front];
+        }
+        delete[] item;
+        item = bigger;
+        maxQue = newMax;
+        front = maxQue-1;
+        rear = count-1;
+    }
 
     rear = (rear+1)%maxQue;
     item[rear]=items;

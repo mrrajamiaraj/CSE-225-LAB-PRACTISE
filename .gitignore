@@ -1,0 +1,11 @@
+# Build output
+cmake-build-*/
+*.exe
+*.o
+*.obj
+*.out
+
+# Editor and system files
+.idea/
+.vscode/
+.DS_Store

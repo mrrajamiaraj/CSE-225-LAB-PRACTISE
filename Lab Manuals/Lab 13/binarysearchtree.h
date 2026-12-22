@@ -30,9 +30,9 @@ public:
     void GetNextItem(t &item, OrderType order, bool& finished);
 private:
     TreeNode<t>* root;
-    quetype<t>* preQue;
-    quetype<t>* inQue;
-    quetype<t>* postQue;
+    quetype<t> preQue;
+    quetype<t> inQue;
+    quetype<t> postQue;
 };
 
 
