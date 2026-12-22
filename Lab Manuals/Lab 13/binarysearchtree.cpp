@@ -82,60 +82,69 @@ void TreeType<t>::RetriveItem(t &item, bool &found) {
 }
 
 template<class t>
-void Insert(TreeNode<t>* tree,t item) {
+void Insert(TreeNode<t>*& tree, t item) {        // by reference, so the new node stays attached
     if(tree==NULL) {
         tree = new TreeNode<t>;
+        tree->info = item;
+        tree->left = NULL;
+        tree->right = NULL;
+    }
+    else if(item<tree->info) {
+        Insert(tree->left,item);
     }
     else {
-        if(item<tree->info) {
-            Insert(tree->left,item);
-        }
-        else {
-            Insert(tree->right,item);
-        }
+        Insert(tree->right,item);
     }
 }
 template<class t>
 void TreeType<t>::InsertItem(t item) {
     Insert(root,item);
 }
+
+// The largest value in a subtree: its rightmost node.
+template <class t>
+void GetPredecessor(TreeNode<t>* tree, t& item) {
+    while(tree->right!=NULL) {
+        tree = tree->right;
+    }
+    item = tree->info;
+}
+
+template <class t>
+void Delete(TreeNode<t>*& tree, t item);
+
+template<class t>
+void DeleteNode(TreeNode<t>* &tree) {
+    TreeNode<t>* tempPtr = tree;
+    if(tree->left==NULL) {
+        tree= tree->right;
+        delete tempPtr;
+    }
+    else if(tree->right==NULL) {
+        tree= tree->left;
+        delete tempPtr;
+    }
+    else {
+        t data;
+        GetPredecessor(tree->left, data);
+        tree->info = data;
+        Delete(tree->left,data);
+    }
+}
+
 template <class t>
 void Delete(TreeNode<t>*& tree, t item) {
+    if(tree==NULL) {
+        return;                                  // not in the tree
+    }
     if(item<tree->info) {
         Delete(tree->left,item);
     }
     else if(item>tree->info) {
         Delete(tree->right,item);
     }
-    else
-        DeleteNode(tree);
-
-}
-template<class t>
-void DeleteNode(TreeNode<t>* &tree) {
-    t data;
-    TreeNode<t>* tempPtr;
-    tempPtr=tree;
-    if(tree->left==NULL) {
-        tree= tree->right;
-        delete tempPtr;
-    }
-    else if(tree->right=NULL) {
-        tree= tree->left;
-        delete tempPtr;
-    }
     else {
-        GetPredecessor(tree->left, data);
-            tree->info = data;
-            Delete(tree->left,data);
-
-    }
-}
-template <class t>
-void GetPredecessor(TreeNode<t>* tree, t& item) {
-    while(tree->right!=NULL) {
-        tree = tree->right;
-        data = tree->info;
+        DeleteNode(tree);
     }
 }
 
@@ -145,9 +154,9 @@ void TreeType<t>::DeleteItem(t item) {
 }
 
 template<class t>
-void PrintTree(TreeType<t>* tree) {
-    if(tree=!NULL) {
-       PrintTree(tree->left);
+void PrintTree(TreeNode<t>* tree) {
+    if(tree!=NULL) {
+        PrintTree(tree->left);
         cout<<tree->info<<" ";
         PrintTree(tree->right);
     }
@@ -191,15 +200,17 @@ template<class t>
 void TreeType<t>::ResetTree(OrderType order) {
     switch (order) {
         case PRE_ORDER:
+            preQue.makeempty();
             PreOrder(root, preQue);
-        break;
+            break;
         case IN_ORDER:
+            inQue.makeempty();
             InOrder(root, inQue);
-        break;
+            break;
         case POST_ORDER:
+            postQue.makeempty();
             PostOrder(root, postQue);
-        break;
-
+            break;
     }
 }
 
@@ -208,22 +219,16 @@ void TreeType<t>::GetNextItem(t &item, OrderType order, bool &finished) {
     finished = false;
     switch (order) {
         case PRE_ORDER:
-            preQue.Dequeue(item);
-        if(preQue.IsEmpty())
-            finished = true;
-        break;
+            preQue.deque(item);
+            finished = preQue.isempty();
+            break;
         case IN_ORDER:
-            inQue.Dequeue(item);
-        if(inQue.IsEmpty())
-            finished = true;
-        break;
+            inQue.deque(item);
+            finished = inQue.isempty();
+            break;
         case POST_ORDER:
-            postQue.Dequeue(item);
-        if(postQue.IsEmpty())
-            finished = true;
-        break;
+            postQue.deque(item);
+            finished = postQue.isempty();
+            break;
     }
 }
-
-
-
